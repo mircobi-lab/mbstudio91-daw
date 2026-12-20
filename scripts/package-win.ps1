@@ -9,7 +9,7 @@
 # Requires Inno Setup 6.3+ (iscc / ISCC.exe) for the installer.
 #
 # Usage: pwsh scripts/package-win.ps1 [x64|arm64]   (default: x64)
-# Output: dist/Nota-Setup-<version>-<arch>.exe
+# Output: dist/MBStudio91-DAW-Setup-<version>-<arch>.exe
 
 param(
     [ValidateSet('x64', 'arm64')][string]$Arch = 'x64'

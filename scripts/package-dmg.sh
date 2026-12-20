@@ -11,7 +11,7 @@
 # x86_64 engine and dotnet cross-publishes osx-x64.
 #
 # Usage:  scripts/package-dmg.sh arm64|x86_64
-# Output: dist/Nota-<version>-<arch>.dmg
+# Output: dist/MBStudio91-DAW-<version>-<arch>.dmg
 #         Override output dir with NOTA_DMG_DIR=/some/dir
 
 set -euo pipefail
