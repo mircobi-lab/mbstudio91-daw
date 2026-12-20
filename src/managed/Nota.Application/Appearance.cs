@@ -25,6 +25,8 @@ public sealed record AppearanceChoice(bool FollowSystem, string Single, string D
 
 public static class Appearance
 {
+    /// <summary>MBStudio91: the hardware look, the default dark theme of this build.</summary>
+    public const string MBStudio91 = "mbstudio91-hardware";
     public const string StudioDark = "studio-dark";
     public const string StudioLight = "studio-light";
     /// <summary>The <see cref="Settings.ColourTheme"/> value that means "follow the OS".</summary>
@@ -39,14 +41,14 @@ public static class Appearance
             {
                 AppTheme.Light => StudioLight,
                 AppTheme.System => System,
-                _ => StudioDark,
+                _ => MBStudio91,
             };
 
-        string dark = known.TryGetValue(s.SystemDarkTheme ?? "", out var d) && d ? s.SystemDarkTheme! : StudioDark;
+        string dark = known.TryGetValue(s.SystemDarkTheme ?? "", out var d) && d ? s.SystemDarkTheme! : MBStudio91;
         string light = known.TryGetValue(s.SystemLightTheme ?? "", out var l) && !l ? s.SystemLightTheme! : StudioLight;
 
         if (stored == System) return new AppearanceChoice(true, dark, dark, light);
-        string single = known.ContainsKey(stored) ? stored : StudioDark;
+        string single = known.ContainsKey(stored) ? stored : MBStudio91;
         return new AppearanceChoice(false, single, dark, light);
     }
 

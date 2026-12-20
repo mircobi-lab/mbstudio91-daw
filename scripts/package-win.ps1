@@ -82,4 +82,4 @@ if (-not $iscc) { throw "Inno Setup (ISCC.exe) not found — install Inno Setup 
 Write-Host "    using $iscc"
 & $iscc "/DAppVersion=$Version" "/DArch=$Arch" "/DPubDir=$PubDir" (Join-Path $PSScriptRoot 'nota.iss')
 
-Write-Host "==> Done: dist/Nota-Setup-$Version-$Arch.exe"
+Write-Host "==> Done: dist/MBStudio91-DAW-Setup-$Version-$Arch.exe"

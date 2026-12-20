@@ -47,7 +47,7 @@ internal static class NotaThemeService
 {
     private static bool _hooked;
     private static bool _published;
-    private static AppearanceChoice _choice = new(false, Appearance.StudioDark, Appearance.StudioDark, Appearance.StudioLight);
+    private static AppearanceChoice _choice = new(false, Appearance.MBStudio91, Appearance.MBStudio91, Appearance.StudioLight);   // MBStudio91
 
     private static AccentChoice _accent = AccentChoice.Default;
     private static Look _look = Look.New;

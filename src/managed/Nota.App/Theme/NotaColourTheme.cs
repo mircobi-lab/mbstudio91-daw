@@ -49,7 +49,7 @@ internal static class NotaThemes
 {
     /// <summary>The built-in themes, in the order Preferences lists them. Adding a built-in
     /// theme is its JSON file plus one id here — nothing else names a theme.</summary>
-    public static readonly string[] BuiltInOrder = { "studio-dark", "studio-light", "ember-graphite", "ember-paper" };
+    public static readonly string[] BuiltInOrder = { "mbstudio91-hardware", "studio-dark", "studio-light", "ember-graphite", "ember-paper" };
 
     /// <summary>Tokens a theme carries that are not palette slots: the shadow colours (their
     /// geometry is Studio structure, built in NotaThemeService) and Fluent's accent ramp.</summary>
@@ -127,7 +127,7 @@ internal static class NotaThemes
     public static IEnumerable<NotaColourTheme> OfKind(NotaThemeKind kind) => All.Where(t => t.Kind == kind);
 
     /// <summary>Studio Dark, the default and the last resort.</summary>
-    public static NotaColourTheme Default => BuiltIn.FirstOrDefault(t => t.Id == "studio-dark") ?? BuiltIn[0];
+    public static NotaColourTheme Default => BuiltIn.FirstOrDefault(t => t.Id == Nota.Application.Appearance.MBStudio91) ?? BuiltIn[0];   // MBStudio91
 
     /// <summary>The token catalogue every theme must match exactly.</summary>
     public static IEnumerable<string> Catalogue => NotaPalette.TokenNames.Concat(ExtraTokens);

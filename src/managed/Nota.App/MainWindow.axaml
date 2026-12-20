@@ -12,7 +12,7 @@
         Background="{DynamicResource Brush.BgApp}"
         Icon="/Assets/logo.png"
         WindowState="Maximized"
-        Title="Nota">
+        Title="MBStudio91 DAW">
   <Window.Resources>
     <app:ToolbarSideToAlignmentConverter x:Key="ToolbarSideToAlignment"/>
   </Window.Resources>
@@ -149,7 +149,7 @@
           </StackPanel>
         </Grid>
         <app:TitleCenterPanel x:Name="DocTitleRow" LeftInset="78" RightInset="12" IsHitTestVisible="False">
-          <TextBlock x:Name="DocTitleText" Text="Nota" Classes="Heading" TextTrimming="CharacterEllipsis"
+          <TextBlock x:Name="DocTitleText" Text="MBStudio91 DAW" Classes="Heading" TextTrimming="CharacterEllipsis"
                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </app:TitleCenterPanel>
       </Panel>

@@ -83,6 +83,13 @@ public sealed class AboutWindow : NotaWindow
             Margin = new Thickness(0, 8, 0, 0),
             Text = Loc.T("about.2026_egor_khindikaynen_ambertape"),
         });
+        // MBStudio91: AGPL-3.0 §5(a) — say this is a modified version, and of what.
+        panel.Children.Add(new TextBlock
+        {
+            Classes = { "Caption" },
+            TextWrapping = TextWrapping.Wrap,
+            Text = "MBStudio91 edition · Mirco Baiocco · modified from " + Nota.Application.Brand.BasedOn,
+        });
         panel.Children.Add(new TextBlock
         {
             Classes = { "Caption" },

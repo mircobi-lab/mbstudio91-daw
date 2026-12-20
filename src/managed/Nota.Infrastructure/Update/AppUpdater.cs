@@ -27,8 +27,8 @@ namespace Nota.Infrastructure;
 
 public sealed partial class AppUpdater : IAppUpdater
 {
-    public const string ReleasesPage = "https://github.com/nota-daw/nota/releases";
-    private const string LatestApi = "https://api.github.com/repos/nota-daw/nota/releases/latest";
+    public const string ReleasesPage = "https://github.com/" + Brand.Repository + "/releases";   // MBStudio91
+    private const string LatestApi = "https://api.github.com/repos/" + Brand.Repository + "/releases/latest";   // MBStudio91
 
     /// <summary>How the prepared build gets installed.</summary>
     public enum InstallKind { MacBundle, WindowsInstaller, AppImage }
@@ -162,7 +162,7 @@ public sealed partial class AppUpdater : IAppUpdater
         if (os == OSPlatform.OSX)
             match = n => n.EndsWith(arm ? "-arm64.dmg" : "-x86_64.dmg", StringComparison.OrdinalIgnoreCase);
         else if (os == OSPlatform.Windows)
-            match = n => n.StartsWith("Nota-Setup-", StringComparison.OrdinalIgnoreCase)
+            match = n => n.StartsWith(Brand.FileStem + "-Setup-", StringComparison.OrdinalIgnoreCase)
                          && n.EndsWith(arm ? "-arm64.exe" : "-x64.exe", StringComparison.OrdinalIgnoreCase);
         else if (os == OSPlatform.Linux)
             match = n => n.EndsWith(arm ? "-aarch64.AppImage" : "-x86_64.AppImage", StringComparison.OrdinalIgnoreCase);

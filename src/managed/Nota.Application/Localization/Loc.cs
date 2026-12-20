@@ -63,7 +63,7 @@ public static class Loc
     public static void Install(TranslationTable? table, string languageCode)
     {
         var running = languageCode == UiLanguage.Default ? null : table;
-        _state = new State(languageCode, running, running?.UsableAgainst(English));
+        _state = new State(languageCode, running, Branded(running?.UsableAgainst(English)));
         _installed = true;
     }
 
@@ -135,6 +135,18 @@ public static class Loc
         }
     }
 
+    // MBStudio91: a translation takes the app's name only where its English text names the app.
+    private static IReadOnlyDictionary<string, Translation>? Branded(IReadOnlyDictionary<string, Translation>? usable)
+    {
+        if (usable is null) return null;
+        var branded = new Dictionary<string, Translation>(usable.Count, StringComparer.Ordinal);
+        foreach (var (key, t) in usable)
+            branded[key] = English.TryGet(key, out var e) && Brand.NamesApp(e.Other)
+                ? t with { One = t.One is null ? null : Brand.Apply(t.One), Other = Brand.Apply(t.Other) }
+                : t;
+        return branded;
+    }
+
     private static TranslationTable LoadEnglish()
     {
         const string empty = "{\"formatVersion\":2,\"code\":\"en\",\"name\":\"English\"}";
@@ -145,7 +157,7 @@ public static class Loc
             else
             {
                 using var r = new StreamReader(s);
-                if (TranslationTable.Parse(r.ReadToEnd(), out error) is { } table) return table;
+                if (TranslationTable.Parse(r.ReadToEnd(), out error) is { } table) return table.WithTexts(Brand.Apply);
             }
         }
         EnglishError = error;

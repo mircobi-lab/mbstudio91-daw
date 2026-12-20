@@ -1,0 +1,157 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# MBStudio91 DAW — build on GitHub, files ready to download.
+#
+# Every push to main (and a manual run from Actions → "MBStudio91 DAW build") builds:
+#   macOS Apple Silicon  -> MBStudio91-DAW-<version>-arm64.dmg
+#   macOS Intel          -> MBStudio91-DAW-<version>-x86_64.dmg   (macOS 12 Monterey or later)
+#   Windows x64          -> MBStudio91-DAW-Setup-<version>-x64.exe
+#   Linux x64            -> MBStudio91-DAW-<version>-x86_64.AppImage
+# The files are in the run's "Artifacts" box. A tag vX.Y.Z also collects them in a DRAFT
+# release: nothing is published until Mirco presses Publish on GitHub.
+#
+# Based on Nota's release.yml (github.com/nota-daw/nota), modified for MBStudio91.
+
+name: MBStudio91 DAW build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+    paths-ignore:
+      - '**.md'
+      - 'specs/**'
+      - 'release-notes/**'
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: Platforms to build
+        type: choice
+        default: all
+        options: [all, macos, windows, linux]
+
+permissions:
+  contents: write   # the draft release on a tag
+
+concurrency:
+  group: mbstudio91-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    name: macOS (${{ matrix.arch }})
+    if: github.event_name != 'workflow_dispatch' || contains(fromJSON('["macos","all"]'), inputs.platforms)
+    runs-on: macos-26   # Xcode 26; x86_64 is cross-built and runs on macOS 12+
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x86_64]
+    env:
+      CPM_SOURCE_CACHE: ${{ github.workspace }}/.cpm-cache
+    steps:
+      - uses: actions/checkout@v5
+      - name: Cache CPM dependency sources
+        uses: actions/cache@v6
+        with:
+          path: .cpm-cache
+          key: cpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/native/nota.engine/cmake/dependencies.cmake', 'src/native/nota.engine/CMakeLists.txt') }}
+          restore-keys: cpm-${{ runner.os }}-${{ runner.arch }}-
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install build tools
+        run: brew install cmake ninja
+      - name: Package ${{ matrix.arch }} .dmg
+        run: bash scripts/package-dmg.sh ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: MBStudio91-DAW-macos-${{ matrix.arch }}
+          path: dist/MBStudio91-DAW-*-${{ matrix.arch }}.dmg
+          if-no-files-found: error
+
+  windows:
+    name: Windows (x64)
+    if: github.event_name != 'workflow_dispatch' || contains(fromJSON('["windows","all"]'), inputs.platforms)
+    runs-on: windows-2022
+    env:
+      CPM_SOURCE_CACHE: ${{ github.workspace }}/.cpm-cache
+    steps:
+      - uses: actions/checkout@v5
+      - name: Cache CPM dependency sources
+        uses: actions/cache@v6
+        with:
+          path: .cpm-cache
+          key: cpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/native/nota.engine/cmake/dependencies.cmake', 'src/native/nota.engine/CMakeLists.txt') }}
+          restore-keys: cpm-${{ runner.os }}-${{ runner.arch }}-
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Package x64 installer
+        run: pwsh scripts/package-win.ps1 x64
+      - uses: actions/upload-artifact@v6
+        with:
+          name: MBStudio91-DAW-windows-x64
+          path: dist/MBStudio91-DAW-Setup-*-x64.exe
+          if-no-files-found: error
+
+  linux:
+    name: Linux (x64)
+    if: github.event_name != 'workflow_dispatch' || contains(fromJSON('["linux","all"]'), inputs.platforms)
+    runs-on: ubuntu-latest
+    container: quay.io/pypa/manylinux_2_28_x86_64   # glibc 2.28: runs on most distros
+    steps:
+      - uses: actions/checkout@v5
+      - name: Point CPM at the cache
+        run: echo "CPM_SOURCE_CACHE=$GITHUB_WORKSPACE/.cpm-cache" >> "$GITHUB_ENV"
+      - name: Cache CPM dependency sources
+        uses: actions/cache@v6
+        with:
+          path: .cpm-cache
+          key: cpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/native/nota.engine/cmake/dependencies.cmake', 'src/native/nota.engine/CMakeLists.txt') }}
+          restore-keys: cpm-${{ runner.os }}-${{ runner.arch }}-
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install build + packaging deps
+        run: |
+          dnf install -y --setopt=install_weak_deps=False \
+            alsa-lib-devel libX11-devel libXext-devel libXrandr-devel \
+            libXinerama-devel libXcursor-devel freetype-devel fontconfig-devel \
+            ninja-build squashfs-tools file libicu
+      - name: Package AppImage
+        run: bash scripts/package-linux.sh x64
+      - name: Check the glibc floor
+        run: bash scripts/check-glibc-floor.sh dist/Nota.AppDir/usr/bin
+      - uses: actions/upload-artifact@v6
+        with:
+          name: MBStudio91-DAW-linux-x64
+          path: dist/MBStudio91-DAW-*.AppImage
+          if-no-files-found: error
+
+  release:
+    name: Draft release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [macos, windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" --draft \
+            --title "MBStudio91 DAW ${GITHUB_REF_NAME#v}" \
+            --notes "MBStudio91 DAW, versione modificata di Nota (github.com/nota-daw/nota), licenza AGPL-3.0. Sorgenti: https://github.com/${GITHUB_REPOSITORY}"

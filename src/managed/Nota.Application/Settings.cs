@@ -41,7 +41,7 @@ public sealed class Settings
     /// a DAW is used in dark rooms for long sessions.</summary>
     public string ColourTheme { get; set; } = "";
     /// <summary>Theme worn while following the OS and it is in dark mode (a dark theme).</summary>
-    public string SystemDarkTheme { get; set; } = Appearance.StudioDark;
+    public string SystemDarkTheme { get; set; } = Appearance.MBStudio91;   // MBStudio91
     /// <summary>Theme worn while following the OS and it is in light mode (a light theme).</summary>
     public string SystemLightTheme { get; set; } = Appearance.StudioLight;
     /// <summary>The accent colour (spec 084, Settings → Appearance): empty for Orange, a preset

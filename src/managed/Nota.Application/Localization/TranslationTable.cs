@@ -71,6 +71,16 @@ public sealed class TranslationTable
 
     public bool TryGet(string key, out Translation translation) => _strings.TryGetValue(key, out translation);
 
+    /// <summary>MBStudio91: a copy with every text passed through <paramref name="text"/>
+    /// (the app's name, see <see cref="Nota.Application.Brand"/>).</summary>
+    public TranslationTable WithTexts(Func<string, string> text)
+    {
+        var strings = new Dictionary<string, Translation>(_strings.Count, StringComparer.Ordinal);
+        foreach (var (key, t) in _strings)
+            strings[key] = t with { One = t.One is null ? null : text(t.One), Other = text(t.Other) };
+        return new TranslationTable(Code, Name, PluralRule, Notes, strings, new List<TranslationProblem>(Problems));
+    }
+
     /// <summary>Parse one language file. Returns null with a reason when the file as a whole
     /// cannot be used (not JSON, another format version, a bad code or plural rule, a duplicate
     /// key) — the language is then not offered and Nota carries on in English. A bad key or a

@@ -55,7 +55,7 @@ RID="linux-${ARCH}"
 NATIVE="src/native/nota.engine/build-linux-${ARCH}"
 PUB="$(pwd)/dist/publish-${ARCH}"
 APPDIR="dist/Nota.AppDir"
-OUT="dist/Nota-${VERSION}-${AI_ARCH}.AppImage"
+OUT="dist/MBStudio91-DAW-${VERSION}-${AI_ARCH}.AppImage"   # MBStudio91
 
 echo "==> Building native engine (${ARCH}, PulseAudio/ALSA + RtMidi/ALSA)…"
 # Guard against a build dir left configured for a different arch (e.g. reused across
@@ -122,8 +122,8 @@ cp assets/icons/linux/nota-256.png "${APPDIR}/nota.png"
 cat > "${APPDIR}/nota.desktop" <<'DESK'
 [Desktop Entry]
 Type=Application
-Name=Nota
-Comment=Nota digital audio workstation
+Name=MBStudio91 DAW
+Comment=MBStudio91 digital audio workstation (based on Nota)
 Exec=Nota.App
 Icon=nota
 Categories=AudioVideo;Audio;
