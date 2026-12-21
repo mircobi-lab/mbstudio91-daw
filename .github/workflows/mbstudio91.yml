@@ -63,7 +63,32 @@ jobs:
           node-version: '22'
       - name: Install build tools
         run: brew install cmake ninja
+      # Apple signature: runs only when the secrets are set in Settings → Secrets and
+      # variables → Actions. Without them the .dmg is ad-hoc signed, as before.
+      - name: Import the Developer ID certificate
+        env:
+          MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+        run: |
+          if [ -z "${MACOS_CERT_P12}" ]; then echo "No certificate: ad-hoc signature."; exit 0; fi
+          KC="$RUNNER_TEMP/mbstudio91.keychain-db"; KCPASS="$(uuidgen)"
+          echo "${MACOS_CERT_P12}" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KCPASS" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KCPASS" "$KC"
+          security import "$RUNNER_TEMP/cert.p12" -P "${MACOS_CERT_PASSWORD}" -A -t cert -f pkcs12 -k "$KC"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KCPASS" "$KC" >/dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          rm -f "$RUNNER_TEMP/cert.p12"
+          ID="$(security find-identity -v -p codesigning "$KC" | grep 'Developer ID Application' | head -1 | sed -E 's/.*"(.*)"/\1/')"
+          [ -n "$ID" ] || { echo "No 'Developer ID Application' identity in the certificate" >&2; exit 1; }
+          echo "MACOS_SIGN_IDENTITY=$ID" >> "$GITHUB_ENV"
+          echo "Signing as: $ID"
       - name: Package ${{ matrix.arch }} .dmg
+        env:
+          NOTARY_APPLE_ID: ${{ secrets.NOTARY_APPLE_ID }}
+          NOTARY_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
+          NOTARY_TEAM_ID: ${{ secrets.NOTARY_TEAM_ID }}
         run: bash scripts/package-dmg.sh ${{ matrix.arch }}
       - uses: actions/upload-artifact@v6
         with:

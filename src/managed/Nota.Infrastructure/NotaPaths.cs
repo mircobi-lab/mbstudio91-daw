@@ -6,9 +6,9 @@
 // Engine.SetDataDirectory (nota_set_data_dir); the engine itself never infers
 // platform paths — besides this value only NOTA_DATA_DIR (tests) is honoured.
 // Platform conventions:
-//   macOS   -> ~/Library/Application Support/Nota   (unchanged from the mac-only era)
-//   Windows -> %APPDATA%\Nota                       (Roaming AppData)
-//   Linux   -> $XDG_CONFIG_HOME/nota or ~/.config/nota (lowercase, XDG style)
+//   macOS   -> ~/Library/Application Support/MBStudio91 DAW   (MBStudio91: apart from Nota)
+//   Windows -> %APPDATA%\MBStudio91 DAW             (Roaming AppData, MBStudio91)
+//   Linux   -> $XDG_CONFIG_HOME/mbstudio91-daw or ~/.config/mbstudio91-daw (MBStudio91)
 
 namespace Nota.Infrastructure;
 
@@ -38,18 +38,18 @@ public static class NotaPaths
         {
             // %APPDATA% == Roaming AppData; on Windows SpecialFolder.ApplicationData maps here.
             root = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Nota");
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Nota.Application.Brand.DataFolder);   // MBStudio91
         }
         else if (OperatingSystem.IsMacOS())
         {
             // Preserve the exact mac-only path so existing installs keep their data.
-            root = Path.Combine(Home, "Library", "Application Support", "Nota");
+            root = Path.Combine(Home, "Library", "Application Support", Nota.Application.Brand.DataFolder);   // MBStudio91
         }
         else
         {
             var xdg = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
             var baseDir = string.IsNullOrEmpty(xdg) ? Path.Combine(Home, ".config") : xdg;
-            root = Path.Combine(baseDir, "nota");
+            root = Path.Combine(baseDir, Nota.Application.Brand.DataFolderLinux);   // MBStudio91
         }
 
         try { Directory.CreateDirectory(root); } catch { /* best-effort */ }

@@ -75,7 +75,7 @@ std::string supportDirPath() {
 #endif
 #if defined(__APPLE__)
     if (const char* home = std::getenv("HOME"); home != nullptr && *home != '\0') {
-        const auto dir = std::filesystem::path(home) / "Library" / "Application Support" / "Nota";
+        const auto dir = std::filesystem::path(home) / "Library" / "Application Support" / "MBStudio91 DAW"; // MBStudio91
         std::error_code ec;
         std::filesystem::create_directories(dir, ec);
         return core::pathToUtf8(dir);

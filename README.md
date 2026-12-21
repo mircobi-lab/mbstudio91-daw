@@ -26,13 +26,15 @@ piano roll e tutto il resto sono quelli di Nota: il manuale di Nota vale anche q
 | Aggiornamenti automatici dalle release di questo repository | `src/managed/Nota.Infrastructure/Update/AppUpdater.cs` |
 | Installer con nome e identificativo propri (si installa accanto a Nota, non sopra) | `scripts/package-dmg.sh`, `scripts/nota.iss`, `scripts/package-linux.sh` |
 | Sfondo della finestra di installazione macOS | `assets/macos/` |
-| Compilazione su GitHub Actions, file pronti da scaricare | `.github/workflows/mbstudio91.yml` |
+| Cartella impostazioni propria, separata da quella di Nota | `NotaPaths.cs`, `PluginLoader.cpp`, `PluginScannerModule.cpp` |
+| Compilazione su GitHub Actions, file pronti da scaricare; firma e notarizzazione Apple se ci sono i certificati | `.github/workflows/mbstudio91.yml`, `scripts/package-dmg.sh`, `scripts/mbstudio91.entitlements` |
 | Nota nella finestra About che questa è una versione modificata di Nota | `src/managed/Nota.App/AboutWindow.cs` |
 
 I nomi degli strumenti ed effetti interni (Nota Synth, Nota Mosaic, Nota Delay…) restano
 uguali, perché i progetti li salvano per nome: così i file `.nota` si aprono sia qui sia in Nota.
-Impostazioni, preset e temi stanno nella stessa cartella di Nota
-(`~/Library/Application Support/Nota` su Mac).
+Impostazioni, preset e temi hanno una cartella propria, separata da Nota:
+`~/Library/Application Support/MBStudio91 DAW` su Mac, `%APPDATA%\MBStudio91 DAW` su Windows,
+`~/.config/mbstudio91-daw` su Linux.
 
 ## Scaricare
 
@@ -44,7 +46,23 @@ Impostazioni, preset e temi stanno nella stessa cartella di Nota
    - `MBStudio91-DAW-windows-x64`: Windows 10/11
    - `MBStudio91-DAW-linux-x64`: Linux (AppImage)
 
-Su Mac l'app per ora è firmata solo "ad-hoc": la prima volta aprila con clic destro → Apri.
+Su Mac, finché non sono impostati i certificati (vedi sotto), l'app è firmata solo
+"ad-hoc": la prima volta aprila con clic destro → Apri.
+
+## Firma e notarizzazione Apple
+
+Il workflow firma e notarizza il .dmg da solo quando trova questi secret in
+Settings → Secrets and variables → Actions:
+
+| Secret | Cosa contiene |
+|---|---|
+| `MACOS_CERT_P12` | il certificato "Developer ID Application" esportato da Accesso Portachiavi come .p12, in base64 (`base64 -i cert.p12 \| pbcopy`) |
+| `MACOS_CERT_PASSWORD` | la password scelta quando hai esportato il .p12 |
+| `NOTARY_APPLE_ID` | l'Apple ID dell'account sviluppatore |
+| `NOTARY_PASSWORD` | una password specifica per app, creata su account.apple.com |
+| `NOTARY_TEAM_ID` | il Team ID (10 caratteri) che trovi su developer.apple.com → Account |
+
+Con i soli primi due l'app è firmata ma non notarizzata.
 
 Con un tag `vX.Y.Z` lo stesso workflow prepara una release in **bozza**: resta privata
 finché non premi Publish su GitHub.

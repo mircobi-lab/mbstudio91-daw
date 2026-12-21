@@ -22,6 +22,12 @@ public static partial class Brand
     /// <summary>The GitHub repository releases and updates come from.</summary>
     public const string Repository = "mircobi-lab/mbstudio91-daw";
 
+    /// <summary>Folder for settings, presets and themes on macOS and Windows, apart from Nota's.</summary>
+    public const string DataFolder = "MBStudio91 DAW";
+
+    /// <summary>The same folder on Linux (lower case, no spaces).</summary>
+    public const string DataFolderLinux = "mbstudio91-daw";
+
     /// <summary>The upstream project this build is based on, credited in About.</summary>
     public const string BasedOn = "Nota (github.com/nota-daw/nota), AGPL-3.0";
 

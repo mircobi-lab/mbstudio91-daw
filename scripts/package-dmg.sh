@@ -115,9 +115,26 @@ cat > "${CONTENTS}/Info.plist" <<PLIST
 </plist>
 PLIST
 
-echo "==> Ad-hoc signing…"
-codesign --force --deep --sign - "${APP}" >/dev/null 2>&1 || \
-  echo "   (codesign warning ignored)"
+# MBStudio91: with MACOS_SIGN_IDENTITY set (a "Developer ID Application" certificate in the
+# keychain) the app is signed for real, hardened runtime, inner Mach-O files first; without
+# it, ad-hoc as in Nota.
+ENTITLEMENTS="scripts/mbstudio91.entitlements"
+if [ -n "${MACOS_SIGN_IDENTITY:-}" ]; then
+  echo "==> Signing with ${MACOS_SIGN_IDENTITY}…"
+  while IFS= read -r -d '' f; do
+    if file -b "$f" | grep -q "Mach-O"; then
+      codesign --force --timestamp --options runtime --entitlements "${ENTITLEMENTS}" \
+        --sign "${MACOS_SIGN_IDENTITY}" "$f"
+    fi
+  done < <(find "${APP}/Contents" -type f -print0)
+  codesign --force --timestamp --options runtime --entitlements "${ENTITLEMENTS}" \
+    --sign "${MACOS_SIGN_IDENTITY}" "${APP}"
+  codesign --verify --strict --verbose=2 "${APP}"
+else
+  echo "==> Ad-hoc signing…"
+  codesign --force --deep --sign - "${APP}" >/dev/null 2>&1 || \
+    echo "   (codesign warning ignored)"
+fi
 
 # 4) Build the .dmg -----------------------------------------------------------
 echo "==> Building ${DMG}…"
@@ -176,6 +193,26 @@ for path in "${CONTENTS}/MacOS/${EXE}" "${CONTENTS}/MacOS"/libnota_*.dylib "${CO
   [ "$(lipo -archs "${path}")" = "${ARCH}" ] || \
     { echo "error: $(basename "${path}") is not ${ARCH}-only" >&2; rm -f "${DMG}"; exit 1; }
 done
+
+# MBStudio91: sign the .dmg, send it to Apple's notary service and staple the ticket, when
+# the notary credentials are set (App Store Connect API key or Apple ID + app password).
+if [ -n "${MACOS_SIGN_IDENTITY:-}" ]; then
+  codesign --force --timestamp --sign "${MACOS_SIGN_IDENTITY}" "${DMG}"
+  NOTARY=()
+  if [ -n "${NOTARY_KEY_PATH:-}" ]; then
+    NOTARY=(--key "${NOTARY_KEY_PATH}" --key-id "${NOTARY_KEY_ID}" --issuer "${NOTARY_ISSUER}")
+  elif [ -n "${NOTARY_APPLE_ID:-}" ]; then
+    NOTARY=(--apple-id "${NOTARY_APPLE_ID}" --password "${NOTARY_PASSWORD}" --team-id "${NOTARY_TEAM_ID}")
+  fi
+  if [ ${#NOTARY[@]} -gt 0 ]; then
+    echo "==> Notarizing (a few minutes)…"
+    xcrun notarytool submit "${DMG}" "${NOTARY[@]}" --wait --timeout 45m
+    xcrun stapler staple "${DMG}"
+    spctl --assess --type open --context context:primary-signature --verbose=2 "${DMG}" || true
+  else
+    echo "   (signed, not notarized: no notary credentials)"
+  fi
+fi
 
 echo "==> Done: ${DMG}"
 echo "    (scratch build tree left in ${WORK})"

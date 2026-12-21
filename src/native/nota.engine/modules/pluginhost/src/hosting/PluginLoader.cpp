@@ -55,21 +55,21 @@ std::string guardFile(const char* name) {
 #if defined(__APPLE__)
     if (dir.empty()) {
         if (const char* home = std::getenv("HOME"); home != nullptr && *home != '\0') {
-            dir = core::pathToUtf8(core::utf8ToPath(home) / "Library" / "Application Support" / "Nota");
+            dir = core::pathToUtf8(core::utf8ToPath(home) / "Library" / "Application Support" / "MBStudio91 DAW"); // MBStudio91
         }
     }
 #elif defined(_WIN32)
     if (dir.empty()) {
         if (const wchar_t* appData = ::_wgetenv(L"APPDATA"); appData != nullptr && *appData != L'\0') {
-            dir = core::pathToUtf8(std::filesystem::path(appData) / L"Nota");
+            dir = core::pathToUtf8(std::filesystem::path(appData) / L"MBStudio91 DAW"); // MBStudio91
         }
     }
 #else
     if (dir.empty()) {
         if (const char* xdg = std::getenv("XDG_DATA_HOME"); xdg != nullptr && *xdg != '\0') {
-            dir = core::pathToUtf8(core::utf8ToPath(xdg) / "nota");
+            dir = core::pathToUtf8(core::utf8ToPath(xdg) / "mbstudio91-daw"); // MBStudio91
         } else if (const char* home = std::getenv("HOME"); home != nullptr && *home != '\0') {
-            dir = core::pathToUtf8(core::utf8ToPath(home) / ".local" / "share" / "nota");
+            dir = core::pathToUtf8(core::utf8ToPath(home) / ".local" / "share" / "mbstudio91-daw"); // MBStudio91
         }
     }
 #endif
